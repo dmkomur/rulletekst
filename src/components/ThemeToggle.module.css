@@ -1,0 +1,29 @@
+.themeToggleBtn {
+  display: flex;
+  align-items: center;
+  width: 3rem;
+  height: 1.75rem;
+  padding: 0.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--toggle-track);
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+
+.themeToggleThumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background-color: var(--text-primary);
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:global([data-theme='dark']) .themeToggleThumb {
+  transform: translateX(1.15rem);
+}
+
+.themeToggleBtn:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 3px;
+}

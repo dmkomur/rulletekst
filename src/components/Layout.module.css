@@ -1,0 +1,18 @@
+.layoutWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.mainContent {
+  width: min(100% - 2rem, 75rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 8vw, 6rem);
+  flex: 1;
+}
+
+@media (min-width: 48rem) {
+  .mainContent {
+    width: min(100% - 3rem, 75rem);
+  }
+}

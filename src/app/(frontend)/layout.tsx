@@ -1,18 +1,50 @@
-import React from "react";
+import type { Metadata } from "next";
+import { Layout } from "@/components/Layout";
 import "@/styles/global.css";
 
-export const metadata = {
-    description: "Filmen er slutt. Samtalen begynner.",
-    title: "Filmklubben Rulletekst",
+const themeInitializationScript = `
+    (() => {
+        try {
+            const savedTheme = localStorage.getItem("theme");
+            const theme = savedTheme === "light" || savedTheme === "dark"
+                ? savedTheme
+                : window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+            document.documentElement.dataset.theme = theme;
+        } catch (error) {
+            console.error("Could not read the saved theme preference.", error);
+            document.documentElement.dataset.theme = window.matchMedia(
+                "(prefers-color-scheme: dark)",
+            ).matches
+                ? "dark"
+                : "light";
+        }
+    })();
+`;
+
+export const metadata: Metadata = {
+    title: "Rulletekst — Studentfilmklubb",
+    description:
+        "Minimalistisk nettsted og filmanmeldelser for studentfilmklubben Rulletekst.",
 };
 
-export default async function RootLayout(props: { children: React.ReactNode }) {
-    const { children } = props;
-
+export default function FrontendRootLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
     return (
-        <html lang="no">
+        <html lang="no" suppressHydrationWarning>
+            <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: themeInitializationScript,
+                    }}
+                />
+            </head>
             <body>
-                <main>{children}</main>
+                <Layout>{children}</Layout>
             </body>
         </html>
     );
