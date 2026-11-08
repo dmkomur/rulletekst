@@ -34,18 +34,15 @@ test.describe('Frontend', () => {
     const reviewCard = page
       .locator('section')
       .filter({ hasText: 'Siste anmeldelser' })
-      .locator('article')
+      .locator('a[class*="card"]')
       .first()
     const reviewLinks = reviewCard.getByRole('link')
     await expect(reviewCard).toHaveCount(1)
-    await expect(reviewLinks).toHaveCount(2)
-    await expect(reviewLinks.first()).toHaveAttribute(
-      'href',
-      /^\/reviews\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    )
+    await expect(reviewLinks).toHaveCount(0)
+    await expect(reviewCard).toHaveAttribute('href', /^\/reviews\/[a-z0-9]+(?:-[a-z0-9]+)*$/)
     const reviewTitle = await reviewCard.locator('h3').textContent()
-    const reviewHref = await reviewLinks.last().getAttribute('href')
-    await reviewLinks.last().click()
+    const reviewHref = await reviewCard.getAttribute('href')
+    await reviewCard.click()
     await expect(page).toHaveURL(new RegExp(`${reviewHref}$`))
     await expect(page.locator('main h1')).toHaveText(reviewTitle ?? '')
     await expect(page.getByRole('link', { name: 'Se filmen' })).toHaveAttribute(
@@ -57,19 +54,71 @@ test.describe('Frontend', () => {
     const articleCard = page
       .locator('section')
       .filter({ hasText: 'Aktuelle artikler' })
-      .locator('article')
+      .locator('a[class*="card"]')
       .first()
-    const articleLinks = articleCard.getByRole('link')
-    await expect(articleLinks).toHaveCount(2)
-    await expect(articleLinks.last()).toHaveAttribute(
+    await expect(articleCard).toHaveAttribute(
       'href',
       /^\/articles\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|[a-f0-9]{24})$/i,
     )
     const articleTitle = await articleCard.locator('h3').textContent()
-    const articleHref = await articleLinks.last().getAttribute('href')
-    await articleLinks.last().click()
+    const articleHref = await articleCard.getAttribute('href')
+    await articleCard.click()
     await expect(page).toHaveURL(new RegExp(`${articleHref}$`))
     await expect(page.locator('main h1')).toHaveText(articleTitle ?? '')
+  })
+
+  test('keeps content width stable across routes with different scroll heights', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const widths: Array<{
+      viewport: number
+      headerWidth: number
+      contentLeft: number
+      contentWidth: number
+      navCenterOffset: number
+    }> = []
+
+    for (const path of ['/', '/reviews', '/reviews/yes-we-can', '/events']) {
+      await page.goto(path)
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      )
+      widths.push(
+        await page
+          .locator('header')
+          .first()
+          .evaluate((header) => {
+            const headerBounds = header.getBoundingClientRect()
+            const contentBounds = header.firstElementChild!.getBoundingClientRect()
+            const navBounds = header.querySelector('nav')!.getBoundingClientRect()
+            return {
+              viewport: document.documentElement.clientWidth,
+              headerWidth: headerBounds.width,
+              contentLeft: contentBounds.left,
+              contentWidth: contentBounds.width,
+              navCenterOffset: Math.abs(
+                navBounds.left + navBounds.width / 2 - (headerBounds.left + headerBounds.width / 2),
+              ),
+            }
+          }),
+      )
+    }
+
+    expect(widths.every((measurement) => measurement.viewport === widths[0].viewport)).toBe(true)
+    expect(widths.every((measurement) => measurement.headerWidth === widths[0].headerWidth)).toBe(
+      true,
+    )
+    expect(widths.every((measurement) => measurement.contentLeft === widths[0].contentLeft)).toBe(
+      true,
+    )
+    expect(widths.every((measurement) => measurement.contentWidth === widths[0].contentWidth)).toBe(
+      true,
+    )
+    expect(widths.every((measurement) => measurement.navCenterOffset <= 1)).toBe(true)
   })
 
   test('opens the mobile menu and synchronizes the theme toggle', async ({ page }) => {

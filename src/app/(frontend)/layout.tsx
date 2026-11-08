@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Layout } from '@/components/Layout'
 import '@/styles/global.css'
 
@@ -32,11 +33,9 @@ export default function FrontendRootLayout({ children }: { children: React.React
   return (
     <html lang="no" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: themeInitializationScript,
-          }}
-        />
+        <Script id="theme-initialization" strategy="beforeInteractive">
+          {themeInitializationScript}
+        </Script>
       </head>
       <body>
         <Layout>{children}</Layout>

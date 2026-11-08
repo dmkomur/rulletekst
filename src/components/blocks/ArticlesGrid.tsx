@@ -26,7 +26,11 @@ export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: Articl
             const image = typeof article.featuredImage === 'object' ? article.featuredImage : null
 
             return (
-              <article key={article.id} className={styles.card}>
+              <Link
+                key={article.id}
+                href={getContentPath('articles', article.slug, article.id)}
+                className={styles.card}
+              >
                 <div>
                   {image?.url && (
                     <div className={styles.imageWrapper}>
@@ -40,20 +44,13 @@ export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: Articl
                       />
                     </div>
                   )}
-                  <h3 className={styles.cardTitle}>
-                    <Link href={getContentPath('articles', article.slug, article.id)}>
-                      {article.title}
-                    </Link>
-                  </h3>
+                  <h3 className={styles.cardTitle}>{article.title}</h3>
                   {article.subtitle && <p className={styles.cardSubtitle}>{article.subtitle}</p>}
                 </div>
-                <Link
-                  href={getContentPath('articles', article.slug, article.id)}
-                  className={styles.readMore}
-                >
+                <span className={styles.readMore}>
                   Les artikkel <span aria-hidden="true">→</span>
-                </Link>
-              </article>
+                </span>
+              </Link>
             )
           })}
         </div>

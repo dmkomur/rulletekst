@@ -15,11 +15,13 @@ export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridP
       {events.length > 0 ? (
         <div className={styles.grid}>
           {events.map((event) => (
-            <article key={event.id} className={styles.card}>
+            <Link
+              key={event.id}
+              href={getContentPath('events', event.slug, event.id)}
+              className={styles.card}
+            >
               <div>
-                <h2 className={styles.cardTitle}>
-                  <Link href={getContentPath('events', event.slug, event.id)}>{event.title}</Link>
-                </h2>
+                <h2 className={styles.cardTitle}>{event.title}</h2>
                 <p className={styles.cardSubtitle}>
                   {new Intl.DateTimeFormat('nb-NO', {
                     dateStyle: 'long',
@@ -29,13 +31,10 @@ export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridP
                 </p>
                 <p className={styles.cardSubtitle}>{event.location}</p>
               </div>
-              <Link
-                href={getContentPath('events', event.slug, event.id)}
-                className={styles.readMore}
-              >
+              <span className={styles.readMore}>
                 Les mer <span aria-hidden="true">→</span>
-              </Link>
-            </article>
+              </span>
+            </Link>
           ))}
         </div>
       ) : (

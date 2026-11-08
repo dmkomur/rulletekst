@@ -25,7 +25,7 @@ export function ReviewsGrid({ data, reviews, id, headingLevel = 'h2' }: ReviewsG
             const image = typeof review.featuredImage === 'object' ? review.featuredImage : null
 
             return (
-              <article key={review.id} className={styles.card}>
+              <Link key={review.id} href={`/reviews/${review.slug}`} className={styles.card}>
                 <div>
                   {image?.url && (
                     <div className={styles.imageWrapper}>
@@ -39,17 +39,15 @@ export function ReviewsGrid({ data, reviews, id, headingLevel = 'h2' }: ReviewsG
                       />
                     </div>
                   )}
-                  <h3 className={styles.cardTitle}>
-                    <Link href={`/reviews/${review.slug}`}>{review.title}</Link>
-                  </h3>
+                  <h3 className={styles.cardTitle}>{review.title}</h3>
                   {review.movieDetails?.movieTitle && (
                     <p className={styles.cardSubtitle}>Film: {review.movieDetails.movieTitle}</p>
                   )}
                 </div>
-                <Link href={`/reviews/${review.slug}`} className={styles.readMore}>
+                <span className={styles.readMore}>
                   Les anmeldelse <span aria-hidden="true">→</span>
-                </Link>
-              </article>
+                </span>
+              </Link>
             )
           })}
         </div>
