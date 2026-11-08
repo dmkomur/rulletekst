@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Event } from '@/payload-types'
+import { getContentPath } from '@/utilities/contentPath'
 import styles from './ContentGrid.module.css'
 
 type EventsGridProps = {
@@ -14,9 +15,11 @@ export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridP
       {events.length > 0 ? (
         <div className={styles.grid}>
           {events.map((event) => (
-            <Link key={event.id} href={`/events/${event.slug}`} className={styles.card}>
+            <article key={event.id} className={styles.card}>
               <div>
-                <h2 className={styles.cardTitle}>{event.title}</h2>
+                <h2 className={styles.cardTitle}>
+                  <Link href={getContentPath('events', event.slug, event.id)}>{event.title}</Link>
+                </h2>
                 <p className={styles.cardSubtitle}>
                   {new Intl.DateTimeFormat('nb-NO', {
                     dateStyle: 'long',
@@ -26,10 +29,13 @@ export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridP
                 </p>
                 <p className={styles.cardSubtitle}>{event.location}</p>
               </div>
-              <span className={styles.readMore}>
+              <Link
+                href={getContentPath('events', event.slug, event.id)}
+                className={styles.readMore}
+              >
                 Les mer <span aria-hidden="true">→</span>
-              </span>
-            </Link>
+              </Link>
+            </article>
           ))}
         </div>
       ) : (

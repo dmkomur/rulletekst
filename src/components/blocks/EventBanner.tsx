@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Event, Home } from '@/payload-types'
+import { getContentPath } from '@/utilities/contentPath'
 import styles from './EventBanner.module.css'
 
 type EventBannerData = Extract<NonNullable<Home['layout']>[number], { blockType: 'eventBanner' }>
@@ -28,7 +29,7 @@ export function EventBanner({ data, event }: EventBannerProps) {
           <span aria-hidden="true"> · </span>
           {event.location}
         </p>
-        <Link href={`/events/${event.slug}`} className={styles.button}>
+        <Link href={getContentPath('events', event.slug, event.id)} className={styles.button}>
           Les mer om filmkvelden
         </Link>
       </div>

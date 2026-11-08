@@ -10,6 +10,10 @@ import { Reviews } from './collections/Reviews'
 import { Events } from './collections/Events'
 import { Articles } from './collections/Articles'
 import { Home } from './globals/Home'
+import {
+  down as migrateReviewsDown,
+  up as migrateReviewsUp,
+} from './migrations/20261108105000_reviews_slug_and_movie_url'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const payloadSecret = process.env.PAYLOAD_SECRET
@@ -31,5 +35,13 @@ export default buildConfig({
   },
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || 'mongodb://127.0.0.1:27017/rulletekst',
+    migrationDir: path.resolve(dirname, 'migrations'),
+    prodMigrations: [
+      {
+        name: '20261108105000_reviews_slug_and_movie_url',
+        up: migrateReviewsUp,
+        down: migrateReviewsDown,
+      },
+    ],
   }),
 })

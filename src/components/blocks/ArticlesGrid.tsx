@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Article } from '@/payload-types'
+import { getContentPath } from '@/utilities/contentPath'
 import styles from './ContentGrid.module.css'
 
 type ArticlesGridProps = {
@@ -25,7 +26,7 @@ export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: Articl
             const image = typeof article.featuredImage === 'object' ? article.featuredImage : null
 
             return (
-              <Link key={article.id} href={`/articles/${article.slug}`} className={styles.card}>
+              <article key={article.id} className={styles.card}>
                 <div>
                   {image?.url && (
                     <div className={styles.imageWrapper}>
@@ -39,13 +40,20 @@ export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: Articl
                       />
                     </div>
                   )}
-                  <h3 className={styles.cardTitle}>{article.title}</h3>
+                  <h3 className={styles.cardTitle}>
+                    <Link href={getContentPath('articles', article.slug, article.id)}>
+                      {article.title}
+                    </Link>
+                  </h3>
                   {article.subtitle && <p className={styles.cardSubtitle}>{article.subtitle}</p>}
                 </div>
-                <span className={styles.readMore}>
+                <Link
+                  href={getContentPath('articles', article.slug, article.id)}
+                  className={styles.readMore}
+                >
                   Les artikkel <span aria-hidden="true">→</span>
-                </span>
-              </Link>
+                </Link>
+              </article>
             )
           })}
         </div>

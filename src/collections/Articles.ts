@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isValidSlug, slugify } from '@/utilities/slugify'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -7,6 +8,16 @@ export const Articles: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug && typeof data.title === 'string') {
+          data.slug = slugify(data.title)
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -20,7 +31,12 @@ export const Articles: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      label: 'URL Slug',
+      label: 'Slug',
+      validate: (value: unknown) =>
+        isValidSlug(value) || 'Bruk små bokstaver, tall og bindestreker uten mellomrom.',
+      admin: {
+        description: 'Intern adresse: /articles/slug. Genereres fra tittelen hvis feltet er tomt.',
+      },
     },
     {
       name: 'subtitle',

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isValidSlug, slugify } from '@/utilities/slugify'
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -8,6 +9,16 @@ export const Events: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug && typeof data.title === 'string') {
+          data.slug = slugify(data.title)
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -21,7 +32,12 @@ export const Events: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      label: 'URL-navn',
+      label: 'Slug',
+      validate: (value: unknown) =>
+        isValidSlug(value) || 'Bruk små bokstaver, tall og bindestreker uten mellomrom.',
+      admin: {
+        description: 'Intern adresse: /events/slug. Genereres fra tittelen hvis feltet er tomt.',
+      },
     },
     {
       name: 'eventDate',

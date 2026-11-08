@@ -11,27 +11,34 @@ type EventPageProps = {
 export async function generateMetadata({ params }: EventPageProps) {
   const { slug } = await params
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'events',
-    where: { slug: { equals: slug } },
-    limit: 1,
-  })
+  const event = /^[a-f\d]{24}$/i.test(slug)
+    ? await payload.findByID({ collection: 'events', id: slug, overrideAccess: true })
+    : (
+        await payload.find({
+          collection: 'events',
+          where: { slug: { equals: slug } },
+          limit: 1,
+        })
+      ).docs[0]
 
   return {
-    title: docs[0] ? `${docs[0].title} — Rulletekst` : 'Filmvisning — Rulletekst',
+    title: event ? `${event.title} — Rulletekst` : 'Filmvisning — Rulletekst',
   }
 }
 
 export default async function EventDetailPage({ params }: EventPageProps) {
   const { slug } = await params
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'events',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 1,
-  })
-  const event = docs[0]
+  const event = /^[a-f\d]{24}$/i.test(slug)
+    ? await payload.findByID({ collection: 'events', id: slug, overrideAccess: true, depth: 1 })
+    : (
+        await payload.find({
+          collection: 'events',
+          where: { slug: { equals: slug } },
+          limit: 1,
+          depth: 1,
+        })
+      ).docs[0]
 
   if (!event) notFound()
 

@@ -12,27 +12,34 @@ type ArticlePageProps = {
 export async function generateMetadata({ params }: ArticlePageProps) {
   const { slug } = await params
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'articles',
-    where: { slug: { equals: slug } },
-    limit: 1,
-  })
+  const article = /^[a-f\d]{24}$/i.test(slug)
+    ? await payload.findByID({ collection: 'articles', id: slug, overrideAccess: true })
+    : (
+        await payload.find({
+          collection: 'articles',
+          where: { slug: { equals: slug } },
+          limit: 1,
+        })
+      ).docs[0]
 
   return {
-    title: docs[0] ? `${docs[0].title} — Rulletekst` : 'Artikkel — Rulletekst',
+    title: article ? `${article.title} — Rulletekst` : 'Artikkel — Rulletekst',
   }
 }
 
 export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = await params
   const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'articles',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 1,
-  })
-  const article = docs[0]
+  const article = /^[a-f\d]{24}$/i.test(slug)
+    ? await payload.findByID({ collection: 'articles', id: slug, overrideAccess: true, depth: 1 })
+    : (
+        await payload.find({
+          collection: 'articles',
+          where: { slug: { equals: slug } },
+          limit: 1,
+          depth: 1,
+        })
+      ).docs[0]
 
   if (!article) notFound()
 

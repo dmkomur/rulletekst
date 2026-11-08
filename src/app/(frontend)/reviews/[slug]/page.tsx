@@ -14,18 +14,14 @@ export default async function ReviewDetailPage({ params }: PageProps) {
   const { slug } = await params
   const payload = await getPayload({ config })
 
-  const { docs } = await payload.find({
-    collection: 'reviews',
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-    limit: 1,
-    depth: 1,
-  })
-
-  const review = docs[0]
+  const review = (
+    await payload.find({
+      collection: 'reviews',
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 1,
+    })
+  ).docs[0]
 
   if (!review) {
     return notFound()
@@ -65,6 +61,14 @@ export default async function ReviewDetailPage({ params }: PageProps) {
         />
       )}
       <ReviewFactbox details={review.movieDetails} />
+
+      {review.movieUrl && (
+        <p>
+          <a href={review.movieUrl} target="_blank" rel="noreferrer" className={styles.backLink}>
+            Se filmen <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      )}
 
       {review.content ? (
         <div className={styles.richText}>

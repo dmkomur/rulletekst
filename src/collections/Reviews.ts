@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isValidSlug, slugify } from '@/utilities/slugify'
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -8,6 +9,16 @@ export const Reviews: CollectionConfig = {
   access: {
     read: () => true,
   },
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug && typeof data.title === 'string') {
+          data.slug = slugify(data.title)
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     {
       name: 'title',
@@ -16,11 +27,29 @@ export const Reviews: CollectionConfig = {
       label: 'Tittel på anmeldelsen',
     },
     {
+      name: 'movieUrl',
+      type: 'text',
+      label: 'Lenke til filmen',
+      validate: (value: unknown) =>
+        !value ||
+        (typeof value === 'string' && /^https?:\/\/\S+$/i.test(value)) ||
+        'Oppgi en lenke som begynner med http:// eller https://.',
+      admin: {
+        description:
+          'Valgfri ekstern lenke til filmen. Bruk slug-feltet for anmeldelsens interne adresse.',
+      },
+    },
+    {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
-      label: 'URL-navn',
+      label: 'Intern slug',
+      validate: (value: unknown) =>
+        isValidSlug(value) || 'Bruk små bokstaver, tall og bindestreker uten mellomrom.',
+      admin: {
+        description: 'Intern adresse /reviews/slug. Genereres fra anmeldelsens tittel.',
+      },
     },
     {
       name: 'author',

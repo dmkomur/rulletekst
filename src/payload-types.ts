@@ -182,6 +182,13 @@ export interface Media {
 export interface Review {
   id: string;
   title: string;
+  /**
+   * Valgfri ekstern lenke til filmen. Bruk slug-feltet for anmeldelsens interne adresse.
+   */
+  movieUrl?: string | null;
+  /**
+   * Intern adresse /reviews/slug. Genereres fra anmeldelsens tittel.
+   */
   slug: string;
   author: string | User;
   featuredImage?: (string | null) | Media;
@@ -219,6 +226,9 @@ export interface Review {
 export interface Event {
   id: string;
   title: string;
+  /**
+   * Intern adresse: /events/slug. Genereres fra tittelen hvis feltet er tomt.
+   */
   slug: string;
   eventDate: string;
   location: string;
@@ -234,6 +244,9 @@ export interface Event {
 export interface Article {
   id: string;
   title: string;
+  /**
+   * Intern adresse: /articles/slug. Genereres fra tittelen hvis feltet er tomt.
+   */
   slug: string;
   subtitle?: string | null;
   author: string | User;
@@ -392,6 +405,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface ReviewsSelect<T extends boolean = true> {
   title?: T;
+  movieUrl?: T;
   slug?: T;
   author?: T;
   featuredImage?: T;

@@ -28,6 +28,50 @@ test.describe('Frontend', () => {
     }
   })
 
+  test('content cards link by URL slug to their detail pages', async ({ page }) => {
+    await page.goto('/')
+
+    const reviewCard = page
+      .locator('section')
+      .filter({ hasText: 'Siste anmeldelser' })
+      .locator('article')
+      .first()
+    const reviewLinks = reviewCard.getByRole('link')
+    await expect(reviewCard).toHaveCount(1)
+    await expect(reviewLinks).toHaveCount(2)
+    await expect(reviewLinks.first()).toHaveAttribute(
+      'href',
+      /^\/reviews\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    )
+    const reviewTitle = await reviewCard.locator('h3').textContent()
+    const reviewHref = await reviewLinks.last().getAttribute('href')
+    await reviewLinks.last().click()
+    await expect(page).toHaveURL(new RegExp(`${reviewHref}$`))
+    await expect(page.locator('main h1')).toHaveText(reviewTitle ?? '')
+    await expect(page.getByRole('link', { name: 'Se filmen' })).toHaveAttribute(
+      'href',
+      /^https?:\/\//,
+    )
+
+    await page.goto('/')
+    const articleCard = page
+      .locator('section')
+      .filter({ hasText: 'Aktuelle artikler' })
+      .locator('article')
+      .first()
+    const articleLinks = articleCard.getByRole('link')
+    await expect(articleLinks).toHaveCount(2)
+    await expect(articleLinks.last()).toHaveAttribute(
+      'href',
+      /^\/articles\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|[a-f0-9]{24})$/i,
+    )
+    const articleTitle = await articleCard.locator('h3').textContent()
+    const articleHref = await articleLinks.last().getAttribute('href')
+    await articleLinks.last().click()
+    await expect(page).toHaveURL(new RegExp(`${articleHref}$`))
+    await expect(page.locator('main h1')).toHaveText(articleTitle ?? '')
+  })
+
   test('opens the mobile menu and synchronizes the theme toggle', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
