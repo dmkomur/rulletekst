@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import styles from './ThemeToggle.module.css'
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark')
 
   useEffect(() => {
     const syncTheme = () => {

@@ -1,35 +1,37 @@
 :root {
-  color-scheme: light;
-  --bg-primary: #f4f4f0;
-  --text-primary: #111;
-  --text-muted: #5b5b56;
-  --border-color: #c9cbc7;
+  color-scheme: dark;
+  --bg-primary: #111;
+  --text-primary: #f4f4f0;
+  --text-muted: #c4c4bd;
+  --border-color: #454845;
   --border-width: 2px;
   --surface-radius: 1rem;
-  --accent-color: #087f96;
-  --secondary-color: #ca6f4e;
-  --toggle-track: #deded7;
-  --surface-color: #fff;
-  --shadow-color: rgb(17 17 17 / 12%);
-  --header-bg: rgb(244 244 240 / 92%);
+  --accent-color: #00c8d4;
+  --secondary-color: #ff9a76;
+  --accent-text-color: #111;
+  --toggle-track: #393939;
+  --surface-color: #191919;
+  --shadow-color: rgb(0 0 0 / 35%);
+  --header-bg: rgb(17 17 17 / 92%);
   --content-max-width: 75rem;
   --page-gutter: 1rem;
   --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-logo: 'Apple Chancery', 'Segoe Script', 'Brush Script MT', cursive;
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg-primary: #111;
-  --text-primary: #f4f4f0;
-  --text-muted: #c4c4bd;
-  --border-color: #454845;
-  --accent-color: #00c8d4;
-  --secondary-color: #ff9a76;
-  --toggle-track: #393939;
-  --surface-color: #191919;
-  --shadow-color: rgb(0 0 0 / 35%);
-  --header-bg: rgb(17 17 17 / 92%);
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #f4f4f0;
+  --text-primary: #111;
+  --text-muted: #5b5b56;
+  --border-color: #c9cbc7;
+  --accent-color: #087f96;
+  --secondary-color: #ca6f4e;
+  --accent-text-color: #f4f4f0;
+  --toggle-track: #deded7;
+  --surface-color: #fff;
+  --shadow-color: rgb(17 17 17 / 12%);
+  --header-bg: rgb(244 244 240 / 92%);
 }
 
 *,

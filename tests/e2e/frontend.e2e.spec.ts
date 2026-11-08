@@ -6,8 +6,44 @@ test.describe('Frontend', () => {
 
     await expect(page).toHaveTitle(/Rulletekst/)
     await expect(
-      page.getByRole('heading', { name: 'Filmen er slutt. Samtalen begynner.' }),
+      page.getByRole('heading', { name: 'Blikk for film. Rom for samtale.' }),
     ).toBeVisible()
+    await expect(page.getByRole('link', { name: /Utforsk anmeldelser/ })).toHaveAttribute(
+      'href',
+      '/reviews',
+    )
+    const hero = page.locator('#main-content > div > section').first()
+    await expect(hero).toHaveCSS('background-image', /kino\.jpg/)
+    const { heroWidth, viewportWidth } = await hero.evaluate((element) => ({
+      heroWidth: element.getBoundingClientRect().width,
+      viewportWidth: document.documentElement.clientWidth,
+    }))
+    expect(heroWidth).toBe(viewportWidth)
+    const dust = hero.locator('[class*="dust"]')
+    const dustDurations = await dust.evaluate((element) => ({
+      foregroundName: getComputedStyle(element, '::before').animationName,
+      backgroundName: getComputedStyle(element, '::after').animationName,
+      foreground: getComputedStyle(element, '::before').animationDuration,
+      background: getComputedStyle(element, '::after').animationDuration,
+      foregroundFilter: getComputedStyle(element, '::before').filter,
+      backgroundFilter: getComputedStyle(element, '::after').filter,
+    }))
+    expect(dustDurations.foregroundName).toContain('dust-swirl')
+    expect(dustDurations.backgroundName).toContain('dust-swirl-reverse')
+    expect(dustDurations.foreground).toBe('72s')
+    expect(dustDurations.background).toBe('94s')
+    expect(dustDurations.foregroundFilter).toContain('brightness')
+    expect(dustDurations.backgroundFilter).toContain('brightness')
+    const initialParticlePositions = await dust.evaluate((element) => [
+      getComputedStyle(element, '::before').backgroundPosition,
+      getComputedStyle(element, '::after').backgroundPosition,
+    ])
+    await page.waitForTimeout(1000)
+    const updatedParticlePositions = await dust.evaluate((element) => [
+      getComputedStyle(element, '::before').backgroundPosition,
+      getComputedStyle(element, '::after').backgroundPosition,
+    ])
+    expect(updatedParticlePositions).not.toEqual(initialParticlePositions)
     await expect(page.getByRole('heading', { name: 'Siste anmeldelser', level: 2 })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Aktuelle artikler', level: 2 })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Rulletekst' })).toBeVisible()
@@ -123,7 +159,11 @@ test.describe('Frontend', () => {
 
   test('opens the mobile menu and synchronizes the theme toggle', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.addInitScript(() => localStorage.removeItem('theme'))
     await page.goto('/')
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
     const viewportWidth = await page.locator('html').evaluate((element) => element.clientWidth)
     const documentWidth = await page.locator('html').evaluate((element) => element.scrollWidth)
@@ -141,11 +181,26 @@ test.describe('Frontend', () => {
 
     const themeSwitch = menu.getByRole('switch', { name: 'Bytt tema' })
     const initialTheme = await page.locator('html').getAttribute('data-theme')
+    const darkDustColor = await page
+      .locator('#main-content > div > section')
+      .first()
+      .locator('[class*="dust"]')
+      .evaluate((element) => getComputedStyle(element, '::before').backgroundImage)
     await themeSwitch.click()
     await expect(page.locator('html')).toHaveAttribute(
       'data-theme',
       initialTheme === 'dark' ? 'light' : 'dark',
     )
+    await expect(page.getByRole('link', { name: /Utforsk anmeldelser/ })).toHaveCSS(
+      'color',
+      'rgb(244, 244, 240)',
+    )
+    const lightDustColor = await page
+      .locator('#main-content > div > section')
+      .first()
+      .locator('[class*="dust"]')
+      .evaluate((element) => getComputedStyle(element, '::before').backgroundImage)
+    expect(lightDustColor).not.toBe(darkDustColor)
     await expect(themeSwitch).toHaveAttribute(
       'aria-checked',
       initialTheme === 'dark' ? 'false' : 'true',

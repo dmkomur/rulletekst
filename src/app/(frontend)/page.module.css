@@ -1,111 +1,276 @@
 .homePage {
   display: grid;
-  gap: clamp(3rem, 10vw, 7rem);
-}
-
-.intro {
-  max-width: 56rem;
-}
-
-.eyebrow {
-  margin: 0 0 1rem;
-  color: var(--accent-color);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.intro h1 {
-  max-width: 14ch;
-  margin: 0;
-  font-size: clamp(2.75rem, 9vw, 6.5rem);
-  font-weight: 900;
-  letter-spacing: -0.075em;
-  line-height: 0.98;
-  text-wrap: balance;
-}
-
-.description {
-  max-width: 40rem;
-  margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
-  color: var(--text-muted);
-  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-.contentSection h2 {
-  margin: 0;
-  padding-bottom: 0.75rem;
-  border-bottom: 2px solid var(--border-color);
-  font-size: clamp(1.2rem, 3vw, 1.7rem);
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-}
-
-.placeholder {
-  margin: 1.5rem 0 0;
-  color: var(--text-muted);
-}
-.homePage {
-  display: grid;
-  gap: clamp(3rem, 8vw, 6rem);
-  padding-bottom: 4rem;
+  gap: 0;
+  padding-bottom: clamp(2rem, 5vw, 4rem);
 }
 
 .hero {
-  padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 6vw, 4rem);
-  border-bottom: 1px solid var(--border-color);
+  position: relative;
+  display: grid;
+  min-height: clamp(31rem, 72svh, 50rem);
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--bg-primary);
+  background-image: url('/media/kino.jpg');
+  background-position: center 54%;
+  background-size: cover;
+  color: var(--text-primary);
+}
+
+.hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg-primary) 92%, transparent) 0%,
+    color-mix(in srgb, var(--bg-primary) 80%, transparent) 48%,
+    color-mix(in srgb, var(--bg-primary) 28%, transparent) 100%
+  );
+  content: '';
+}
+
+.dust {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  --dust-accent-bright: 78%;
+  --dust-accent-soft: 32%;
+  --dust-neutral-bright: 70%;
+  --dust-neutral-soft: 25%;
+  --dust-secondary-bright: 72%;
+  --dust-secondary-soft: 26%;
+  --dust-accent-dim: 62%;
+  --dust-accent-dim-soft: 24%;
+  pointer-events: none;
+}
+
+:global([data-theme='light']) .dust {
+  --dust-accent-bright: 92%;
+  --dust-accent-soft: 46%;
+  --dust-neutral-bright: 88%;
+  --dust-neutral-soft: 38%;
+  --dust-secondary-bright: 88%;
+  --dust-secondary-soft: 38%;
+  --dust-accent-dim: 80%;
+  --dust-accent-dim-soft: 34%;
+}
+
+.dust::before,
+.dust::after {
+  position: absolute;
+  inset: -12%;
+  background-repeat: repeat;
+  content: '';
+  will-change: transform, opacity, background-position, filter;
+}
+
+.dust::before {
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent-color) var(--dust-accent-bright), transparent) 0 1px,
+      color-mix(in srgb, var(--accent-color) var(--dust-accent-soft), transparent) 1.5px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text-primary) var(--dust-neutral-bright), transparent) 0 1.3px,
+      color-mix(in srgb, var(--text-primary) var(--dust-neutral-soft), transparent) 2px,
+      transparent 5px
+    );
+  background-position:
+    20px 50px,
+    170px 130px;
+  background-size:
+    310px 280px,
+    430px 370px;
+  filter: brightness(1) saturate(1);
+  animation: dust-swirl 72s ease-in-out infinite;
+}
+
+.dust::after {
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--secondary-color) var(--dust-secondary-bright), transparent) 0 0.9px,
+      color-mix(in srgb, var(--secondary-color) var(--dust-secondary-soft), transparent) 1.7px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent-color) var(--dust-accent-dim), transparent) 0 0.7px,
+      color-mix(in srgb, var(--accent-color) var(--dust-accent-dim-soft), transparent) 1.5px,
+      transparent 3.5px
+    );
+  background-position:
+    100px 25px,
+    230px 160px;
+  background-size:
+    390px 340px,
+    520px 430px;
+  filter: brightness(1) saturate(1);
+  animation: dust-swirl-reverse 94s ease-in-out infinite;
+}
+
+.heroContent {
+  width: min(calc(100% - var(--page-gutter) - var(--page-gutter)), var(--content-max-width));
+  margin-inline: auto;
+  padding-block: clamp(4rem, 10vw, 8rem);
 }
 
 .eyebrow {
   margin: 0 0 1rem;
   color: var(--accent-color);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 850;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .heroTitle {
-  max-width: 14ch;
+  max-width: 12ch;
   margin: 0;
-  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  color: var(--secondary-color);
+  font-size: clamp(2.8rem, 8vw, 6.5rem);
   font-weight: 900;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.07em;
   line-height: 0.98;
   text-wrap: balance;
 }
 
 .heroDescription {
-  max-width: 42rem;
-  margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
-  color: var(--text-muted);
-  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+  max-width: 39rem;
+  margin: clamp(1.25rem, 3vw, 2rem) 0 0;
+  color: var(--text-primary);
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
   line-height: 1.65;
   text-wrap: pretty;
 }
 
-.emptyState {
+.heroLink {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--accent-color);
+  color: var(--accent-text-color);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.heroLink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.3rem var(--shadow-color);
+}
+
+.heroLink:focus-visible {
+  outline: 3px solid var(--text-primary);
+  outline-offset: 4px;
+}
+
+.contentSections {
   display: grid;
-  gap: 0.75rem;
-  max-width: 40rem;
-  padding: clamp(1.5rem, 5vw, 3rem);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--surface-radius);
-  background: var(--surface-color);
+  width: min(calc(100% - var(--page-gutter) - var(--page-gutter)), var(--content-max-width));
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-inline: auto;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.emptyState h2,
-.emptyState p {
-  margin: 0;
+.contentSections > section {
+  margin-bottom: 0;
 }
 
-.emptyState a {
-  width: fit-content;
-  margin-top: 0.5rem;
-  color: var(--accent-color);
-  font-weight: 700;
+@keyframes dust-swirl {
+  0%,
+  100% {
+    background-position:
+      20px 50px,
+      170px 130px;
+    transform: translate3d(-3%, 2%, 0) rotate(-1.5deg);
+    opacity: 0.2;
+    filter: brightness(0.9) saturate(0.9);
+  }
+
+  25% {
+    background-position:
+      80px -10px,
+      110px 210px;
+    transform: translate3d(1%, -2%, 0) rotate(0.5deg);
+    opacity: 0.42;
+    filter: brightness(1.55) saturate(1.25);
+  }
+
+  50% {
+    background-position:
+      150px 100px,
+      260px 60px;
+    transform: translate3d(3%, 1%, 0) rotate(1.5deg);
+    opacity: 0.3;
+    filter: brightness(1.08) saturate(1.05);
+  }
+
+  75% {
+    background-position:
+      70px 180px,
+      210px -30px;
+    transform: translate3d(-1%, 3%, 0) rotate(-0.5deg);
+    opacity: 0.48;
+    filter: brightness(1.7) saturate(1.35);
+  }
+}
+
+@keyframes dust-swirl-reverse {
+  0%,
+  100% {
+    background-position:
+      100px 25px,
+      230px 160px;
+    transform: translate3d(3%, -2%, 0) rotate(1.5deg);
+    opacity: 0.18;
+    filter: brightness(0.85) saturate(0.9);
+  }
+
+  25% {
+    background-position:
+      220px 110px,
+      110px 250px;
+    transform: translate3d(-1%, 2%, 0) rotate(-0.5deg);
+    opacity: 0.38;
+    filter: brightness(1.6) saturate(1.3);
+  }
+
+  50% {
+    background-position:
+      20px 190px,
+      360px 80px;
+    transform: translate3d(-3%, -1%, 0) rotate(-1.5deg);
+    opacity: 0.28;
+    filter: brightness(1.02) saturate(1.05);
+  }
+
+  75% {
+    background-position:
+      170px -45px,
+      200px 5px;
+    transform: translate3d(1%, -3%, 0) rotate(0.5deg);
+    opacity: 0.46;
+    filter: brightness(1.75) saturate(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust::before,
+  .dust::after {
+    animation: none;
+    will-change: auto;
+  }
 }

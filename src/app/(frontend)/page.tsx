@@ -1,4 +1,5 @@
 import { getPayload } from 'payload'
+import Link from 'next/link'
 import config from '@payload-config'
 import { EventBanner } from '@/components/blocks/EventBanner'
 import { ReviewsGrid } from '@/components/blocks/ReviewsGrid'
@@ -53,18 +54,25 @@ export default async function HomePage() {
   )
 
   return (
-    <div className={styles.homePage}>
+    <div className={styles.homePage} data-full-bleed-page>
       <section className={styles.hero}>
-        {homeData.hero?.eyebrow && <p className={styles.eyebrow}>{homeData.hero.eyebrow}</p>}
-        <h1 className={styles.heroTitle}>
-          {homeData.hero?.title || 'Filmen er slutt. Samtalen begynner.'}
-        </h1>
-        {homeData.hero?.description && (
-          <p className={styles.heroDescription}>{homeData.hero.description}</p>
-        )}
+        <span className={styles.dust} aria-hidden="true" />
+        <div className={styles.heroContent}>
+          <p className={styles.eyebrow}>{homeData.hero?.eyebrow || 'Studentdrevet filmkritikk'}</p>
+          <h1 className={styles.heroTitle}>
+            {homeData.hero?.title || 'Blikk for film. Rom for samtale.'}
+          </h1>
+          <p className={styles.heroDescription}>
+            {homeData.hero?.description ||
+              'Vi utforsker filmene lag for lag — fra sterke fortellinger og dristige valg til detaljene som blir med oss ut av salen.'}
+          </p>
+          <Link className={styles.heroLink} href="/reviews">
+            Utforsk anmeldelser <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
 
-      {blockContent}
+      <div className={styles.contentSections}>{blockContent}</div>
     </div>
   )
 }

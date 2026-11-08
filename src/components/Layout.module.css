@@ -10,3 +10,8 @@
   padding-block: clamp(2.5rem, 8vw, 6rem);
   flex: 1;
 }
+
+.mainContent:has([data-full-bleed-page]) {
+  width: 100%;
+  padding-block: 0;
+}
