@@ -54,7 +54,7 @@ test.describe('Frontend', () => {
       { path: '/reviews', heading: 'Filmanmeldelser' },
       { path: '/articles', heading: 'Artikler' },
       { path: '/events', heading: 'Kommende visninger' },
-      { path: '/about', heading: 'Om Rulletekst' },
+      { path: '/about', heading: 'Filmen slutter. Samtalen fortsetter.' },
     ]
 
     for (const destination of destinations) {
@@ -62,6 +62,24 @@ test.describe('Frontend', () => {
       expect(response?.ok()).toBe(true)
       await expect(page.getByRole('heading', { name: destination.heading, level: 1 })).toBeVisible()
     }
+  })
+
+  test('about page explains the club and shows a sample film discussion', async ({ page }) => {
+    await page.goto('/about')
+
+    await expect(
+      page.getByRole('heading', { name: 'Filmen slutter. Samtalen fortsetter.', level: 1 }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Hvorfor er det så interessant?' }),
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Én visning. Fire lesninger.' })).toBeVisible()
+    await expect(page.getByText('Etter visningen · In Bruges')).toBeVisible()
+    await expect(page.getByText('Les hva vi har skrevet')).toBeVisible()
+    await expect(page.getByRole('link', { name: /Les anmeldelser/ })).toHaveAttribute(
+      'href',
+      '/reviews',
+    )
   })
 
   test('content cards link by URL slug to their detail pages', async ({ page }) => {
@@ -172,6 +190,10 @@ test.describe('Frontend', () => {
     await page.getByRole('button', { name: 'Åpne meny' }).click()
     const menu = page.getByRole('dialog', { name: 'Mobilnavigasjon' })
     await expect(menu).toBeVisible()
+    const closeButton = menu.getByRole('button', { name: 'Lukk meny' })
+    await expect(closeButton).toHaveCSS('width', '48px')
+    await expect(closeButton).toHaveCSS('height', '48px')
+    await expect(closeButton.locator('span span')).toHaveCount(2)
     const openDocumentWidth = await page.locator('html').evaluate((element) => element.scrollWidth)
     expect(openDocumentWidth).toBeLessThanOrEqual(viewportWidth)
     await expect(menu.getByRole('link', { name: 'Anmeldelser' })).toHaveAttribute(

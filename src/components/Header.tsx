@@ -156,7 +156,10 @@ export function Header() {
             aria-label="Lukk meny"
             onClick={closeMenu}
           >
-            <span aria-hidden="true">×</span>
+            <span className={styles.closeIcon} aria-hidden="true">
+              <span />
+              <span />
+            </span>
           </button>
         </div>
 
