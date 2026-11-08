@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
-import { Layout } from "@/components/Layout";
-import "@/styles/global.css";
+import type { Metadata } from 'next'
+import { Layout } from '@/components/Layout'
+import '@/styles/global.css'
 
 const themeInitializationScript = `
     (() => {
@@ -21,31 +21,26 @@ const themeInitializationScript = `
                 : "light";
         }
     })();
-`;
+`
 
 export const metadata: Metadata = {
-    title: "Rulletekst — Studentfilmklubb",
-    description:
-        "Minimalistisk nettsted og filmanmeldelser for studentfilmklubben Rulletekst.",
-};
+  title: 'Rulletekst — studentfilmklubb',
+  description: 'Se film, les anmeldelser og møt studentfilmklubben Rulletekst.',
+}
 
-export default function FrontendRootLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    return (
-        <html lang="no" suppressHydrationWarning>
-            <head>
-                <script
-                    dangerouslySetInnerHTML={{
-                        __html: themeInitializationScript,
-                    }}
-                />
-            </head>
-            <body>
-                <Layout>{children}</Layout>
-            </body>
-        </html>
-    );
+export default function FrontendRootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="no" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: themeInitializationScript,
+          }}
+        />
+      </head>
+      <body>
+        <Layout>{children}</Layout>
+      </body>
+    </html>
+  )
 }

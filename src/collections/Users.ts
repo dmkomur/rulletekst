@@ -1,38 +1,38 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig } from 'payload'
 
 export const Users: CollectionConfig = {
-    slug: "users",
-    admin: {
-        useAsTitle: "name",
+  slug: 'users',
+  admin: {
+    useAsTitle: 'name',
+  },
+  auth: true,
+  access: {
+    read: ({ req: { user } }) => Boolean(user),
+  },
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+      label: 'Fullt navn',
     },
-    auth: true,
-    access: {
-        read: () => true,
+    {
+      name: 'role',
+      type: 'select',
+      defaultValue: 'author',
+      options: [
+        { label: 'Administrator', value: 'admin' },
+        { label: 'Forfatter', value: 'author' },
+      ],
+      required: true,
+      saveToJWT: true,
+      label: 'Rolle',
     },
-    fields: [
-        {
-            name: "name",
-            type: "text",
-            required: true,
-            label: "Full Name",
-        },
-        {
-            name: "role",
-            type: "select",
-            defaultValue: "author",
-            options: [
-                { label: "Admin", value: "admin" },
-                { label: "Author", value: "author" },
-            ],
-            required: true,
-            saveToJWT: true,
-            label: "Role",
-        },
-        {
-            name: "avatar",
-            type: "upload",
-            relationTo: "media",
-            label: "Profile Avatar",
-        },
-    ],
-};
+    {
+      name: 'avatar',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Profilbilde',
+    },
+  ],
+}

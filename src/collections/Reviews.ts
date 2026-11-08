@@ -1,73 +1,96 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig } from 'payload'
 
 export const Reviews: CollectionConfig = {
-    slug: "reviews",
-    admin: {
-        useAsTitle: "title",
+  slug: 'reviews',
+  admin: {
+    useAsTitle: 'title',
+  },
+  access: {
+    read: () => true,
+  },
+  fields: [
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      label: 'Tittel på anmeldelsen',
     },
-    access: {
-        read: () => true,
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      label: 'URL-navn',
     },
-    fields: [
+    {
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      label: 'Forfatter',
+    },
+    {
+      name: 'featuredImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Forsidebilde',
+    },
+    {
+      name: 'content',
+      type: 'richText',
+      label: 'Anmeldelsestekst',
+    },
+    {
+      name: 'movieDetails',
+      type: 'group',
+      label: 'Filmfakta',
+      fields: [
         {
-            name: "title",
-            type: "text",
-            required: true,
-            label: "Review Title",
+          name: 'movieTitle',
+          type: 'text',
+          label: 'Filmtittel',
         },
         {
-            name: "slug",
-            type: "text",
-            required: true,
-            unique: true,
-            label: "URL Slug",
+          name: 'director',
+          type: 'text',
+          label: 'Regissør',
         },
         {
-            name: "author",
-            type: "relationship",
-            relationTo: "users",
-            required: true,
-            label: "Author",
+          name: 'releaseYear',
+          type: 'number',
+          label: 'Utgivelsesår',
         },
         {
-            name: "featuredImage",
-            type: "upload",
-            relationTo: "media",
-            label: "Featured Cover Image",
+          name: 'rating',
+          type: 'number',
+          min: 1,
+          max: 6,
+          label: 'Terningkast (1–6)',
         },
         {
-            name: "content",
-            type: "richText",
-            label: "Review Content",
+          name: 'duration',
+          type: 'number',
+          label: 'Film lengde (minutter)',
         },
         {
-            name: "movieDetails",
-            type: "group",
-            label: "Movie Factbox Details",
-            fields: [
-                {
-                    name: "movieTitle",
-                    type: "text",
-                    label: "Movie Title",
-                },
-                {
-                    name: "director",
-                    type: "text",
-                    label: "Director",
-                },
-                {
-                    name: "releaseYear",
-                    type: "number",
-                    label: "Release Year",
-                },
-                {
-                    name: "rating",
-                    type: "number",
-                    min: 1,
-                    max: 6,
-                    label: "Rating (1-6)",
-                },
-            ],
+          name: 'ageLimit',
+          type: 'select',
+          label: 'Aldersgrense',
+          options: [
+            { label: 'A', value: 'A' },
+            { label: '6 år', value: '6' },
+            { label: '9 år', value: '9' },
+            { label: '12 år', value: '12' },
+            { label: '15 år', value: '15' },
+            { label: '18 år', value: '18' },
+          ],
         },
-    ],
-};
+        {
+          name: 'cast',
+          type: 'text',
+          label: 'Hovedroller (skuespillere)',
+        },
+      ],
+    },
+  ],
+}

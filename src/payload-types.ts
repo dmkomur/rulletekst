@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     reviews: Review;
     events: Event;
+    articles: Article;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -91,8 +93,12 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -199,6 +205,9 @@ export interface Review {
     director?: string | null;
     releaseYear?: number | null;
     rating?: number | null;
+    duration?: number | null;
+    ageLimit?: ('A' | '6' | '9' | '12' | '15' | '18') | null;
+    cast?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -215,6 +224,35 @@ export interface Event {
   location: string;
   description?: string | null;
   poster?: (string | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  subtitle?: string | null;
+  author: string | User;
+  featuredImage?: (string | null) | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -257,6 +295,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: string | Article;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -361,6 +403,9 @@ export interface ReviewsSelect<T extends boolean = true> {
         director?: T;
         releaseYear?: T;
         rating?: T;
+        duration?: T;
+        ageLimit?: T;
+        cast?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -376,6 +421,20 @@ export interface EventsSelect<T extends boolean = true> {
   location?: T;
   description?: T;
   poster?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  subtitle?: T;
+  author?: T;
+  featuredImage?: T;
+  content?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -418,6 +477,89 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: string;
+  hero: {
+    eyebrow?: string | null;
+    title: string;
+    description?: string | null;
+  };
+  layout?:
+    | (
+        | {
+            event: string | Event;
+            customTitle?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventBanner';
+          }
+        | {
+            title: string;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reviewsGrid';
+          }
+        | {
+            title: string;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articlesGrid';
+          }
+      )[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+      };
+  layout?:
+    | T
+    | {
+        eventBanner?:
+          | T
+          | {
+              event?: T;
+              customTitle?: T;
+              id?: T;
+              blockName?: T;
+            };
+        reviewsGrid?:
+          | T
+          | {
+              title?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+        articlesGrid?:
+          | T
+          | {
+              title?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

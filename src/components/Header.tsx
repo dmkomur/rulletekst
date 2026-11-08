@@ -6,10 +6,11 @@ import { ThemeToggle } from './ThemeToggle'
 import styles from './Header.module.css'
 
 const NAV_ITEMS = [
-  { label: 'Hjem', href: '/#home' },
-  { label: 'Anmeldelser', href: '/#reviews' },
-  { label: 'Visninger', href: '/#events' },
-  { label: 'Om oss', href: '/#about' },
+  { label: 'Hjem', href: '/' },
+  { label: 'Anmeldelser', href: '/reviews' },
+  { label: 'Artikler', href: '/articles' },
+  { label: 'Visninger', href: '/events' },
+  { label: 'Om oss', href: '/about' },
 ]
 
 function LogoMark() {
@@ -47,6 +48,7 @@ export function Header() {
     }
 
     const previousOverflow = document.body.style.overflow
+    const menuButton = menuButtonRef.current
     document.body.style.overflow = 'hidden'
     closeButtonRef.current?.focus()
 
@@ -78,7 +80,7 @@ export function Header() {
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
-      menuButtonRef.current?.focus()
+      menuButton?.focus()
     }
   }, [isMenuOpen])
 
@@ -126,8 +128,9 @@ export function Header() {
 
       <button
         type="button"
-        tabIndex={isMenuOpen ? 0 : -1}
+        tabIndex={-1}
         aria-label="Lukk meny"
+        aria-hidden="true"
         className={`${styles.drawerOverlay} ${isMenuOpen ? styles.drawerOverlayVisible : ''}`}
         onClick={closeMenu}
       />

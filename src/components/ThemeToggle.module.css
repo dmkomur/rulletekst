@@ -8,7 +8,7 @@
   border-radius: 999px;
   background: var(--toggle-track);
   cursor: pointer;
-  transition: border-color 180ms ease;
+  transition: background-color 180ms ease;
 }
 
 .themeToggleThumb {
@@ -20,7 +20,7 @@
 }
 
 :global([data-theme='dark']) .themeToggleThumb {
-  transform: translateX(1.15rem);
+  transform: translateX(1.6rem);
 }
 
 .themeToggleBtn:focus-visible {
