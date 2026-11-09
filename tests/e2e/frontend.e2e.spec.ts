@@ -121,6 +121,19 @@ test.describe('Frontend', () => {
     await expect(page.locator('main h1')).toHaveText(articleTitle ?? '')
   })
 
+  test('listing pages limit each server-rendered result set to twelve cards', async ({ page }) => {
+    for (const path of ['/reviews', '/articles', '/events']) {
+      await page.goto(path)
+      const cardCount = await page.locator('main section a[class*="card"]').count()
+      expect(cardCount).toBeLessThanOrEqual(12)
+
+      await page.goto(`${path}?page=999999`)
+      await expect(page).not.toHaveURL(/page=999999/)
+      const fallbackCardCount = await page.locator('main section a[class*="card"]').count()
+      expect(fallbackCardCount).toBeLessThanOrEqual(12)
+    }
+  })
+
   test('keeps content width stable across routes with different scroll heights', async ({
     page,
   }) => {

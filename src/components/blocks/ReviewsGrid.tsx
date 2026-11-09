@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Review } from '@/payload-types'
+import { Pagination, type PaginationInfo } from '@/components/Pagination'
 import styles from './ContentGrid.module.css'
 
 type ReviewsGridProps = {
@@ -11,9 +12,16 @@ type ReviewsGridProps = {
   reviews: Review[]
   id?: string
   headingLevel?: 'h1' | 'h2'
+  pagination?: PaginationInfo
 }
 
-export function ReviewsGrid({ data, reviews, id, headingLevel = 'h2' }: ReviewsGridProps) {
+export function ReviewsGrid({
+  data,
+  reviews,
+  id,
+  headingLevel = 'h2',
+  pagination,
+}: ReviewsGridProps) {
   const Heading = headingLevel
 
   return (
@@ -54,6 +62,7 @@ export function ReviewsGrid({ data, reviews, id, headingLevel = 'h2' }: ReviewsG
       ) : (
         <p className={styles.emptyState}>Ingen anmeldelser publisert ennå.</p>
       )}
+      {pagination && <Pagination pagination={pagination} />}
     </section>
   )
 }

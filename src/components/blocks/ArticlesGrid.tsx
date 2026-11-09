@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Article } from '@/payload-types'
 import { getContentPath } from '@/utilities/contentPath'
+import { Pagination, type PaginationInfo } from '@/components/Pagination'
 import styles from './ContentGrid.module.css'
 
 type ArticlesGridProps = {
@@ -12,9 +13,16 @@ type ArticlesGridProps = {
   articles: Article[]
   id?: string
   headingLevel?: 'h1' | 'h2'
+  pagination?: PaginationInfo
 }
 
-export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: ArticlesGridProps) {
+export function ArticlesGrid({
+  data,
+  articles,
+  id,
+  headingLevel = 'h2',
+  pagination,
+}: ArticlesGridProps) {
   const Heading = headingLevel
 
   return (
@@ -57,6 +65,7 @@ export function ArticlesGrid({ data, articles, id, headingLevel = 'h2' }: Articl
       ) : (
         <p className={styles.emptyState}>Ingen artikler publisert ennå.</p>
       )}
+      {pagination && <Pagination pagination={pagination} />}
     </section>
   )
 }

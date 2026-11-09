@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import type { Event } from '@/payload-types'
 import { getContentPath } from '@/utilities/contentPath'
+import { Pagination, type PaginationInfo } from '@/components/Pagination'
 import styles from './ContentGrid.module.css'
 
 type EventsGridProps = {
   events: Event[]
   title?: string
+  pagination?: PaginationInfo
 }
 
-export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridProps) {
+export function EventsGrid({ events, title = 'Kommende visninger', pagination }: EventsGridProps) {
   return (
     <section className={styles.section}>
       <h1 className={styles.heading}>{title}</h1>
@@ -40,6 +42,7 @@ export function EventsGrid({ events, title = 'Kommende visninger' }: EventsGridP
       ) : (
         <p className={styles.emptyState}>Ingen kommende visninger er publisert ennå.</p>
       )}
+      {pagination && <Pagination pagination={pagination} />}
     </section>
   )
 }
