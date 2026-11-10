@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { getPayload } from 'payload'
+import config from '../../src/payload.config.js'
 
 test.describe('Frontend', () => {
   test('shows the Norwegian homepage', async ({ page }) => {
@@ -131,6 +133,125 @@ test.describe('Frontend', () => {
       await expect(page).not.toHaveURL(/page=999999/)
       const fallbackCardCount = await page.locator('main section a[class*="card"]').count()
       expect(fallbackCardCount).toBeLessThanOrEqual(12)
+    }
+  })
+
+  test('event registration confirms sign-up and identifies duplicate email for the same event', async ({
+    page,
+  }) => {
+    const payload = await getPayload({ config })
+    const uniqueId = Date.now().toString()
+    const event = await payload.create({
+      collection: 'events',
+      data: {
+        title: `Registration test event ${uniqueId}`,
+        slug: `registration-test-${uniqueId}`,
+        eventDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        location: 'Test location',
+        description: 'A test event for registration.',
+      },
+    })
+    const anotherEvent = await payload.create({
+      collection: 'events',
+      data: {
+        title: `Another registration test event ${uniqueId}`,
+        slug: `another-registration-test-${uniqueId}`,
+        eventDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        location: 'Another test location',
+      },
+    })
+    const email = `Guest-${uniqueId}@Example.com`
+
+    try {
+      await page.goto(`/events/${event.slug}`)
+      const registerButton = page.getByRole('button', { name: /Meld deg på/ })
+      const eventHeader = page.locator('main article header')
+      await expect(registerButton).toBeVisible()
+      await expect(eventHeader.getByRole('heading', { level: 1 })).toBeVisible()
+      const headerButtonOrder = await eventHeader.evaluate((header) => {
+        const title = header.querySelector('h1')
+        const button = header.querySelector('button')
+        const facts = header.querySelector('time')
+        return Boolean(
+          title &&
+          button &&
+          facts &&
+          title.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING &&
+          button.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+      })
+      expect(headerButtonOrder).toBe(true)
+      await registerButton.hover()
+      await expect(registerButton).not.toHaveCSS('transform', 'none')
+      await registerButton.click()
+
+      const dialog = page.getByRole('dialog', { name: 'Meld deg på' })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.locator('input[name="name"]')).toBeFocused()
+      await expect(dialog).toHaveCSS('border-radius', '16px')
+      const closeButton = dialog.getByRole('button', { name: 'Lukk påmeldingsvindu' })
+      await closeButton.hover()
+      await expect(closeButton).not.toHaveCSS('transform', 'none')
+      await page.keyboard.press('Shift+Tab')
+      await expect(closeButton).toBeFocused()
+      await expect(closeButton).toHaveCSS('outline-style', 'solid')
+      await page.getByLabel('Navn').focus()
+      const backdropColor = await dialog.evaluate(
+        (element) => getComputedStyle(element, '::backdrop').backgroundColor,
+      )
+      expect(backdropColor).toContain('rgba(0, 0, 0')
+
+      await dialog.getByLabel('Navn').fill('Test Participant')
+      await dialog.getByLabel('E-postadresse').fill(email)
+      await dialog.getByRole('button', { name: 'Bekreft påmelding' }).click()
+      await expect(dialog.getByRole('status')).toHaveText(
+        'Du er påmeldt! Vi gleder oss til å se deg.',
+      )
+
+      const duplicateResponse = await page.request.post(
+        'http://localhost:3000/api/event-registrations/register',
+        {
+          data: { eventId: event.id, name: 'Another Name', email: email.toLowerCase() },
+        },
+      )
+      expect(duplicateResponse.status()).toBe(409)
+      await expect(dialog.getByRole('button', { name: 'Lukk påmeldingsvindu' })).toBeVisible()
+
+      const anotherEventResponse = await page.request.post(
+        'http://localhost:3000/api/event-registrations/register',
+        {
+          data: { eventId: anotherEvent.id, name: 'Test Participant', email },
+        },
+      )
+      expect(anotherEventResponse.status()).toBe(201)
+
+      const directCreateResponse = await page.request.post(
+        'http://localhost:3000/api/event-registrations',
+        {
+          data: {
+            event: event.id,
+            name: 'Bypass Attempt',
+            email: `bypass-${uniqueId}@example.com`,
+          },
+        },
+      )
+      expect(directCreateResponse.status()).toBe(403)
+
+      const publicListResponse = await page.request.get(
+        'http://localhost:3000/api/event-registrations',
+      )
+      expect(publicListResponse.status()).toBe(403)
+
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    } finally {
+      await payload.delete({
+        collection: 'event-registrations',
+        where: { event: { in: [event.id, anotherEvent.id] } },
+        overrideAccess: true,
+      })
+      await payload.delete({ collection: 'events', id: event.id, overrideAccess: true })
+      await payload.delete({ collection: 'events', id: anotherEvent.id, overrideAccess: true })
     }
   })
 

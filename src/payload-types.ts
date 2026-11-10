@@ -72,6 +72,7 @@ export interface Config {
     reviews: Review;
     events: Event;
     articles: Article;
+    'event-registrations': EventRegistration;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -190,7 +192,7 @@ export interface Review {
    * Intern adresse /reviews/slug. Genereres fra anmeldelsens tittel.
    */
   slug: string;
-  author: string | User;
+  author?: (string | null) | User;
   featuredImage?: (string | null) | Media;
   content?: {
     root: {
@@ -249,7 +251,7 @@ export interface Article {
    */
   slug: string;
   subtitle?: string | null;
-  author: string | User;
+  author?: (string | null) | User;
   featuredImage?: (string | null) | Media;
   content?: {
     root: {
@@ -266,6 +268,20 @@ export interface Article {
     };
     [k: string]: unknown;
   } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Personopplysninger er bare synlige for administratorer.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations".
+ */
+export interface EventRegistration {
+  id: string;
+  event: string | Event;
+  name: string;
+  email: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -312,6 +328,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'articles';
         value: string | Article;
+      } | null)
+    | ({
+        relationTo: 'event-registrations';
+        value: string | EventRegistration;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -449,6 +469,17 @@ export interface ArticlesSelect<T extends boolean = true> {
   author?: T;
   featuredImage?: T;
   content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations_select".
+ */
+export interface EventRegistrationsSelect<T extends boolean = true> {
+  event?: T;
+  name?: T;
+  email?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isValidSlug, slugify } from '@/utilities/slugify'
+import { adminContentAccess } from '@/access/authoredContent'
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -9,6 +10,9 @@ export const Events: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: adminContentAccess,
+    update: adminContentAccess,
+    delete: adminContentAccess,
   },
   hooks: {
     beforeValidate: [
@@ -17,6 +21,16 @@ export const Events: CollectionConfig = {
           data.slug = slugify(data.title)
         }
         return data
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        await req.payload.delete({
+          collection: 'event-registrations',
+          where: { event: { equals: doc.id } },
+          overrideAccess: true,
+        })
+        return doc
       },
     ],
   },

@@ -1,0 +1,18 @@
+.eventHeader {
+  display: grid;
+}
+
+.titleRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .titleRow {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 1.1rem;
+  }
+}

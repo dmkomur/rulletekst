@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { adminContentAccess, ownUserOrAdminAccess } from '@/access/authoredContent'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -7,7 +8,10 @@ export const Users: CollectionConfig = {
   },
   auth: true,
   access: {
-    read: ({ req: { user } }) => Boolean(user),
+    read: ownUserOrAdminAccess,
+    create: adminContentAccess,
+    update: ({ req, id }) => req.user?.role === 'admin' || Boolean(req.user && req.user.id === id),
+    delete: adminContentAccess,
   },
   fields: [
     {
@@ -27,6 +31,9 @@ export const Users: CollectionConfig = {
       required: true,
       saveToJWT: true,
       label: 'Rolle',
+      access: {
+        update: ({ req }) => req.user?.role === 'admin',
+      },
     },
     {
       name: 'avatar',

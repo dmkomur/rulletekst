@@ -9,6 +9,7 @@ import { Media } from './collections/Media'
 import { Reviews } from './collections/Reviews'
 import { Events } from './collections/Events'
 import { Articles } from './collections/Articles'
+import { EventRegistrations } from './collections/EventRegistrations'
 import { Home } from './globals/Home'
 import {
   down as migrateReviewsDown,
@@ -26,7 +27,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
   },
-  collections: [Users, Media, Reviews, Events, Articles],
+  collections: [Users, Media, Reviews, Events, Articles, EventRegistrations],
   globals: [Home],
   editor: lexicalEditor({}),
   secret: payloadSecret,

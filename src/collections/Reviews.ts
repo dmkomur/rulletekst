@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isValidSlug, slugify } from '@/utilities/slugify'
+import { authenticatedContentAccess, ownContentOrAdminAccess } from '@/access/authoredContent'
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -8,12 +9,18 @@ export const Reviews: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: authenticatedContentAccess,
+    update: ownContentOrAdminAccess,
+    delete: ownContentOrAdminAccess,
   },
   hooks: {
     beforeValidate: [
-      ({ data }) => {
+      ({ data, req }) => {
         if (data && !data.slug && typeof data.title === 'string') {
           data.slug = slugify(data.title)
+        }
+        if (data && req.user?.role === 'author') {
+          data.author = req.user.id
         }
         return data
       },
@@ -57,6 +64,9 @@ export const Reviews: CollectionConfig = {
       relationTo: 'users',
       required: true,
       label: 'Forfatter',
+      admin: {
+        condition: (_data, _siblingData, { user }) => user?.role === 'admin',
+      },
     },
     {
       name: 'featuredImage',

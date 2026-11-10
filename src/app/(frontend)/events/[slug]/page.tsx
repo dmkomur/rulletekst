@@ -2,7 +2,10 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { EventRegistration } from '@/components/EventRegistration'
+import { isEventUpcoming } from '@/utilities/isEventUpcoming'
 import styles from '../../content-detail.module.css'
+import eventStyles from './page.module.css'
 
 type EventPageProps = {
   params: Promise<{ slug: string }>
@@ -46,9 +49,16 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
   return (
     <article className={styles.article}>
-      <header>
+      <header className={eventStyles.eventHeader}>
         <p className={styles.eyebrow}>Filmvisning</p>
-        <h1 className={styles.title}>{event.title}</h1>
+        <div className={eventStyles.titleRow}>
+          <h1 className={styles.title}>{event.title}</h1>
+          <EventRegistration
+            eventId={event.id}
+            eventTitle={event.title}
+            isUpcoming={isEventUpcoming(event.eventDate)}
+          />
+        </div>
         <div className={styles.eventFacts}>
           <time dateTime={event.eventDate}>
             {new Intl.DateTimeFormat('nb-NO', {
