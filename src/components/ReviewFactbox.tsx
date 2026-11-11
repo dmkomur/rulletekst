@@ -8,10 +8,27 @@ export function ReviewFactbox({ details }: { details?: MovieDetails | null }) {
 
   const renderDiceDots = (rating: number) => {
     const dotsCount = Math.min(Math.max(Math.round(rating), 1), 6)
+    const pipPositions: Record<number, number[]> = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8],
+    }
+
     return (
-      <div className={styles.dice} title={`Terningkast: ${dotsCount}`}>
-        {Array.from({ length: dotsCount }).map((_, i) => (
-          <span key={i} className={styles.dot} />
+      <div
+        className={styles.dice}
+        role="img"
+        aria-label={`Terningkast: ${dotsCount}`}
+        title={`Terningkast: ${dotsCount}`}
+      >
+        {Array.from({ length: 9 }).map((_, i) => (
+          <span
+            key={i}
+            className={pipPositions[dotsCount].includes(i) ? styles.pipActive : styles.pip}
+          />
         ))}
       </div>
     )

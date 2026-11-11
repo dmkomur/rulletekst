@@ -20,6 +20,7 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
   const [isOpen, setIsOpen] = useState(false)
   const [state, setState] = useState<RegistrationState>('idle')
   const [message, setMessage] = useState('')
+  const [canSubmit, setCanSubmit] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const titleId = useId()
@@ -70,6 +71,7 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
         setState('success')
         setMessage(result.message || 'Du er påmeldt!')
         formRef.current?.reset()
+        setCanSubmit(false)
         return
       }
 
@@ -127,7 +129,12 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
         </div>
 
         <p className={styles.eventName}>{eventTitle}</p>
-        <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
+        <form
+          ref={formRef}
+          className={styles.form}
+          onInput={(event) => setCanSubmit(event.currentTarget.checkValidity())}
+          onSubmit={handleSubmit}
+        >
           <label className={styles.field}>
             <span>Navn</span>
             <input
@@ -163,7 +170,11 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
             </p>
           )}
 
-          <button className={styles.submitButton} type="submit" disabled={state === 'submitting'}>
+          <button
+            className={styles.submitButton}
+            type="submit"
+            disabled={state === 'submitting' || !canSubmit}
+          >
             {state === 'submitting' ? 'Sender påmelding…' : 'Bekreft påmelding'}
           </button>
           <p className={styles.privacyNote}>

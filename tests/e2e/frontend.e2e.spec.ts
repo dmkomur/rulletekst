@@ -195,6 +195,10 @@ test.describe('Frontend', () => {
       await page.keyboard.press('Shift+Tab')
       await expect(closeButton).toBeFocused()
       await expect(closeButton).toHaveCSS('outline-style', 'solid')
+      const submitButton = dialog.getByRole('button', { name: 'Bekreft påmelding' })
+      await expect(submitButton).toBeDisabled()
+      await expect(dialog.getByLabel('Navn')).toHaveAttribute('required', '')
+      await expect(dialog.getByLabel('E-postadresse')).toHaveAttribute('required', '')
       await page.getByLabel('Navn').focus()
       const backdropColor = await dialog.evaluate(
         (element) => getComputedStyle(element, '::backdrop').backgroundColor,
@@ -202,8 +206,10 @@ test.describe('Frontend', () => {
       expect(backdropColor).toContain('rgba(0, 0, 0')
 
       await dialog.getByLabel('Navn').fill('Test Participant')
+      await expect(submitButton).toBeDisabled()
       await dialog.getByLabel('E-postadresse').fill(email)
-      await dialog.getByRole('button', { name: 'Bekreft påmelding' }).click()
+      await expect(submitButton).toBeEnabled()
+      await submitButton.click()
       await expect(dialog.getByRole('status')).toHaveText(
         'Du er påmeldt! Vi gleder oss til å se deg.',
       )
