@@ -234,6 +234,7 @@ export interface Event {
   slug: string;
   eventDate: string;
   location: string;
+  ageLimit: 'A' | '6' | '9' | '12' | '15' | '18';
   description?: string | null;
   poster?: (string | null) | Media;
   updatedAt: string;
@@ -282,6 +283,7 @@ export interface EventRegistration {
   event: string | Event;
   name: string;
   email: string;
+  ageConfirmed?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -453,6 +455,7 @@ export interface EventsSelect<T extends boolean = true> {
   slug?: T;
   eventDate?: T;
   location?: T;
+  ageLimit?: T;
   description?: T;
   poster?: T;
   updatedAt?: T;
@@ -480,6 +483,7 @@ export interface EventRegistrationsSelect<T extends boolean = true> {
   event?: T;
   name?: T;
   email?: T;
+  ageConfirmed?: T;
   updatedAt?: T;
   createdAt?: T;
 }

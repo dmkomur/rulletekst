@@ -7,6 +7,8 @@ import { ArticlesGrid } from '@/components/blocks/ArticlesGrid'
 import { defaultHomeBlocks } from '@/blocks/homeBlocks'
 import styles from './page.module.css'
 
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const payload = await getPayload({ config })
   const homeData = await payload.findGlobal({ slug: 'home', depth: 2 })

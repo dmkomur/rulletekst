@@ -32,7 +32,7 @@ const registerForEvent: PayloadHandler = async (req) => {
     )
   }
 
-  const { eventId, name, email } = body as Record<string, unknown>
+  const { eventId, name, email, ageConfirmed } = body as Record<string, unknown>
   const normalizedName = typeof name === 'string' ? name.trim() : ''
   const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : ''
 
@@ -73,6 +73,17 @@ const registerForEvent: PayloadHandler = async (req) => {
     )
   }
 
+  const requiresAgeConfirmation = Boolean(event.ageLimit && event.ageLimit !== 'A')
+  if (requiresAgeConfirmation && ageConfirmed !== true) {
+    return Response.json(
+      {
+        code: 'age_confirmation_required',
+        message: 'Bekreft at du oppfyller aldersgrensen for å melde deg på.',
+      },
+      { status: 400 },
+    )
+  }
+
   const { docs: existingRegistrations } = await payload.find({
     collection: 'event-registrations',
     where: {
@@ -95,7 +106,12 @@ const registerForEvent: PayloadHandler = async (req) => {
   try {
     await payload.create({
       collection: 'event-registrations',
-      data: { event: eventId, name: normalizedName, email: normalizedEmail },
+      data: {
+        event: eventId,
+        name: normalizedName,
+        email: normalizedEmail,
+        ageConfirmed: ageConfirmed === true,
+      },
       overrideAccess: true,
     })
   } catch (error) {
@@ -122,7 +138,7 @@ export const EventRegistrations: CollectionConfig = {
   slug: 'event-registrations',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'email', 'event', 'createdAt'],
+    defaultColumns: ['name', 'email', 'event', 'ageConfirmed', 'createdAt'],
     group: 'Arrangementer',
     description: 'Personopplysninger er bare synlige for administratorer.',
   },
@@ -166,6 +182,12 @@ export const EventRegistrations: CollectionConfig = {
       name: 'email',
       type: 'email',
       required: true,
+    },
+    {
+      name: 'ageConfirmed',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Deltakeren bekrefter å oppfylle aldersgrensen',
     },
   ],
 }

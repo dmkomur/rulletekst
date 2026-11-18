@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { getAuthorName } from '@/utilities/getAuthorName'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { ReviewFactbox } from '@/components/ReviewFactbox'
 import styles from '../../content-detail.module.css'
@@ -27,7 +28,7 @@ export default async function ReviewDetailPage({ params }: PageProps) {
     return notFound()
   }
 
-  const author = typeof review.author === 'object' ? review.author : null
+  const authorName = await getAuthorName(payload, review.author)
   const featuredImage = typeof review.featuredImage === 'object' ? review.featuredImage : null
 
   return (
@@ -35,18 +36,16 @@ export default async function ReviewDetailPage({ params }: PageProps) {
       <header>
         <p className={styles.eyebrow}>Filmanmeldelse</p>
         <h1 className={styles.title}>{review.title}</h1>
-        {author && (
-          <div className={styles.meta}>
-            <span>{author.name}</span>
-            <time dateTime={review.createdAt}>
-              Publisert{' '}
-              {new Intl.DateTimeFormat('nb-NO', {
-                dateStyle: 'long',
-                timeZone: 'Europe/Oslo',
-              }).format(new Date(review.createdAt))}
-            </time>
-          </div>
-        )}
+        <div className={styles.meta}>
+          {authorName && <span>Skrevet av: {authorName}</span>}
+          <time dateTime={review.createdAt}>
+            Publisert{' '}
+            {new Intl.DateTimeFormat('nb-NO', {
+              dateStyle: 'long',
+              timeZone: 'Europe/Oslo',
+            }).format(new Date(review.createdAt))}
+          </time>
+        </div>
       </header>
 
       {featuredImage?.url && (

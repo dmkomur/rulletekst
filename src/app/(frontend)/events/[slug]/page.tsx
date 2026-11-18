@@ -57,6 +57,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             eventId={event.id}
             eventTitle={event.title}
             isUpcoming={isEventUpcoming(event.eventDate)}
+            ageLimit={event.ageLimit}
           />
         </div>
         <div className={styles.eventFacts}>
@@ -68,6 +69,10 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             }).format(new Date(event.eventDate))}
           </time>
           <span>{event.location}</span>
+          <span>
+            Aldersgrense:{' '}
+            {event.ageLimit === 'A' || !event.ageLimit ? 'Alle aldre' : `${event.ageLimit} år`}
+          </span>
         </div>
       </header>
 

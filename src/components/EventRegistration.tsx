@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import type { Event } from '@/payload-types'
 import styles from './EventRegistration.module.css'
 
 type EventRegistrationProps = {
   eventId: string
   eventTitle: string
   isUpcoming: boolean
+  ageLimit?: Event['ageLimit'] | null
 }
 
 type RegistrationState = 'idle' | 'submitting' | 'success' | 'duplicate' | 'error'
@@ -16,7 +18,12 @@ type RegistrationResponse = {
   message?: string
 }
 
-export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegistrationProps) {
+export function EventRegistration({
+  eventId,
+  eventTitle,
+  isUpcoming,
+  ageLimit,
+}: EventRegistrationProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [state, setState] = useState<RegistrationState>('idle')
   const [message, setMessage] = useState('')
@@ -24,6 +31,7 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
   const dialogRef = useRef<HTMLDialogElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const titleId = useId()
+  const requiresAgeConfirmation = Boolean(ageLimit && ageLimit !== 'A')
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -63,6 +71,7 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
           eventId,
           name: formData.get('name'),
           email: formData.get('email'),
+          ageConfirmed: formData.get('ageConfirmed') === 'true',
         }),
       })
       const result = (await response.json()) as RegistrationResponse
@@ -158,6 +167,14 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
               type="email"
             />
           </label>
+          {requiresAgeConfirmation && (
+            <label className={styles.ageConfirmation}>
+              <input name="ageConfirmed" required type="checkbox" value="true" />
+              <span>
+                Jeg bekrefter at jeg oppfyller aldersgrensen på {ageLimit} år for denne visningen.
+              </span>
+            </label>
+          )}
 
           {message && (
             <p
@@ -178,7 +195,8 @@ export function EventRegistration({ eventId, eventTitle, isUpcoming }: EventRegi
             {state === 'submitting' ? 'Sender påmelding…' : 'Bekreft påmelding'}
           </button>
           <p className={styles.privacyNote}>
-            E-postadressen brukes bare til å holde orden på påmeldingen til denne visningen.
+            Navn og e-postadresse brukes bare til denne påmeldingen. Bekreftelsen på aldersgrensen
+            lagres sammen med registreringen.
           </p>
         </form>
       </dialog>

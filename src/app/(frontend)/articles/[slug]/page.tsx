@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { getAuthorName } from '@/utilities/getAuthorName'
 import styles from '../../content-detail.module.css'
 
 type ArticlePageProps = {
@@ -43,7 +44,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
   if (!article) notFound()
 
-  const author = typeof article.author === 'object' ? article.author : null
+  const authorName = await getAuthorName(payload, article.author)
   const featuredImage = typeof article.featuredImage === 'object' ? article.featuredImage : null
 
   return (
@@ -53,7 +54,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         <h1 className={styles.title}>{article.title}</h1>
         {article.subtitle && <p className={styles.subtitle}>{article.subtitle}</p>}
         <div className={styles.meta}>
-          {author?.name && <span>{author.name}</span>}
+          {authorName && <span>Skrevet av: {authorName}</span>}
           <time dateTime={article.createdAt}>
             Publisert{' '}
             {new Intl.DateTimeFormat('nb-NO', {

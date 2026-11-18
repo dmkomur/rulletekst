@@ -101,6 +101,7 @@ test.describe('Frontend', () => {
     await reviewCard.click()
     await expect(page).toHaveURL(new RegExp(`${reviewHref}$`))
     await expect(page.locator('main h1')).toHaveText(reviewTitle ?? '')
+    await expect(page.locator('main article header')).toContainText(/Skrevet av: .+/)
     await expect(page.getByRole('link', { name: 'Se filmen' })).toHaveAttribute(
       'href',
       /^https?:\/\//,
@@ -121,6 +122,7 @@ test.describe('Frontend', () => {
     await articleCard.click()
     await expect(page).toHaveURL(new RegExp(`${articleHref}$`))
     await expect(page.locator('main h1')).toHaveText(articleTitle ?? '')
+    await expect(page.locator('main article header')).toContainText(/Skrevet av: .+/)
   })
 
   test('listing pages limit each server-rendered result set to twelve cards', async ({ page }) => {
@@ -161,6 +163,7 @@ test.describe('Frontend', () => {
         slug: `registration-test-${uniqueId}`,
         eventDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         location: 'Test location',
+        ageLimit: '15',
         description: 'A test event for registration.',
       },
     })
@@ -171,6 +174,7 @@ test.describe('Frontend', () => {
         slug: `another-registration-test-${uniqueId}`,
         eventDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
         location: 'Another test location',
+        ageLimit: 'A',
       },
     })
     const email = `Guest-${uniqueId}@Example.com`
@@ -181,6 +185,7 @@ test.describe('Frontend', () => {
       const eventHeader = page.locator('main article header')
       await expect(registerButton).toBeVisible()
       await expect(eventHeader.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(eventHeader).toContainText('Aldersgrense: 15 år')
       const headerButtonOrder = await eventHeader.evaluate((header) => {
         const title = header.querySelector('h1')
         const button = header.querySelector('button')
@@ -212,6 +217,10 @@ test.describe('Frontend', () => {
       await expect(submitButton).toBeDisabled()
       await expect(dialog.getByLabel('Navn')).toHaveAttribute('required', '')
       await expect(dialog.getByLabel('E-postadresse')).toHaveAttribute('required', '')
+      const ageConfirmation = dialog.getByRole('checkbox', {
+        name: 'Jeg bekrefter at jeg oppfyller aldersgrensen på 15 år for denne visningen.',
+      })
+      await expect(ageConfirmation).toHaveAttribute('required', '')
       await page.getByLabel('Navn').focus()
       const backdropColor = await dialog.evaluate(
         (element) => getComputedStyle(element, '::backdrop').backgroundColor,
@@ -221,16 +230,37 @@ test.describe('Frontend', () => {
       await dialog.getByLabel('Navn').fill('Test Participant')
       await expect(submitButton).toBeDisabled()
       await dialog.getByLabel('E-postadresse').fill(email)
+      await expect(submitButton).toBeDisabled()
+      const missingAgeConfirmation = await page.request.post(
+        'http://localhost:3000/api/event-registrations/register',
+        {
+          data: { eventId: event.id, name: 'Test Participant', email },
+        },
+      )
+      expect(missingAgeConfirmation.status()).toBe(400)
+      await ageConfirmation.check()
       await expect(submitButton).toBeEnabled()
       await submitButton.click()
       await expect(dialog.getByRole('status')).toHaveText(
         'Du er påmeldt! Vi gleder oss til å se deg.',
       )
+      const savedRegistration = await payload.find({
+        collection: 'event-registrations',
+        where: { event: { equals: event.id } },
+        limit: 1,
+        overrideAccess: true,
+      })
+      expect(savedRegistration.docs[0]?.ageConfirmed).toBe(true)
 
       const duplicateResponse = await page.request.post(
         'http://localhost:3000/api/event-registrations/register',
         {
-          data: { eventId: event.id, name: 'Another Name', email: email.toLowerCase() },
+          data: {
+            eventId: event.id,
+            name: 'Another Name',
+            email: email.toLowerCase(),
+            ageConfirmed: true,
+          },
         },
       )
       expect(duplicateResponse.status()).toBe(409)

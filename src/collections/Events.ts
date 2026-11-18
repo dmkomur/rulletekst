@@ -71,6 +71,21 @@ export const Events: CollectionConfig = {
       label: 'Sted',
     },
     {
+      name: 'ageLimit',
+      type: 'select',
+      defaultValue: 'A',
+      required: true,
+      label: 'Aldersgrense',
+      options: [
+        { label: 'Alle aldre', value: 'A' },
+        { label: '6 år', value: '6' },
+        { label: '9 år', value: '9' },
+        { label: '12 år', value: '12' },
+        { label: '15 år', value: '15' },
+        { label: '18 år', value: '18' },
+      ],
+    },
+    {
       name: 'description',
       type: 'textarea',
       label: 'Kort beskrivelse',
