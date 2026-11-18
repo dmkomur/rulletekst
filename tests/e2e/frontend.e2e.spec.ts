@@ -131,8 +131,21 @@ test.describe('Frontend', () => {
 
       await page.goto(`${path}?page=999999`)
       await expect(page).not.toHaveURL(/page=999999/)
-      const fallbackCardCount = await page.locator('main section a[class*="card"]').count()
+      const fallbackCards = page.locator('main section a[class*="card"]')
+      const fallbackCardCount = await fallbackCards.count()
       expect(fallbackCardCount).toBeLessThanOrEqual(12)
+
+      if (fallbackCardCount === 1) {
+        const grid = page.locator('main section div[class*="grid"]').first()
+        const [gridBounds, cardBounds] = await Promise.all([
+          grid.boundingBox(),
+          fallbackCards.first().boundingBox(),
+        ])
+
+        if (gridBounds && cardBounds && gridBounds.width > 600) {
+          expect(cardBounds.width).toBeLessThan(gridBounds.width * 0.75)
+        }
+      }
     }
   })
 
