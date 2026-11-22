@@ -25,6 +25,8 @@ export function ArticlesGrid({
 }: ArticlesGridProps) {
   const Heading = headingLevel
 
+  const CardHeading = headingLevel === 'h1' ? 'h2' : 'h3'
+
   return (
     <section id={id} className={styles.section}>
       <Heading className={styles.heading}>{data.title || 'Aktuelle artikler'}</Heading>
@@ -52,7 +54,7 @@ export function ArticlesGrid({
                       />
                     </div>
                   )}
-                  <h3 className={styles.cardTitle}>{article.title}</h3>
+                  <CardHeading className={styles.cardTitle}>{article.title}</CardHeading>
                   {article.subtitle && <p className={styles.cardSubtitle}>{article.subtitle}</p>}
                 </div>
                 <span className={styles.readMore}>

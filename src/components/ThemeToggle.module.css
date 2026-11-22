@@ -11,6 +11,10 @@
   transition: background-color 180ms ease;
 }
 
+.themeToggleBtn:hover {
+  background: color-mix(in srgb, var(--accent-color) 20%, var(--toggle-track));
+}
+
 .themeToggleThumb {
   width: 1rem;
   height: 1rem;

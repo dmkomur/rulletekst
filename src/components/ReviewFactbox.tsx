@@ -36,7 +36,7 @@ export function ReviewFactbox({ details }: { details?: MovieDetails | null }) {
 
   return (
     <div className={styles.factbox}>
-      <h3 className={styles.title}>Faktaboks</h3>
+      <h2 className={styles.title}>Faktaboks</h2>
       <div className={styles.grid}>
         {details.movieTitle && (
           <div>

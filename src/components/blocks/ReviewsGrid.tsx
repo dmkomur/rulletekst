@@ -24,6 +24,8 @@ export function ReviewsGrid({
 }: ReviewsGridProps) {
   const Heading = headingLevel
 
+  const CardHeading = headingLevel === 'h1' ? 'h2' : 'h3'
+
   return (
     <section id={id} className={styles.section}>
       <Heading className={styles.heading}>{data.title || 'Siste anmeldelser'}</Heading>
@@ -47,7 +49,7 @@ export function ReviewsGrid({
                       />
                     </div>
                   )}
-                  <h3 className={styles.cardTitle}>{review.title}</h3>
+                  <CardHeading className={styles.cardTitle}>{review.title}</CardHeading>
                   {review.movieDetails?.movieTitle && (
                     <p className={styles.cardSubtitle}>Film: {review.movieDetails.movieTitle}</p>
                   )}

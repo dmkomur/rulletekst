@@ -182,7 +182,7 @@
 
 .field input::placeholder {
   color: var(--text-muted);
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .field input:focus-visible {
@@ -207,6 +207,14 @@
   font-weight: 650;
   line-height: 1.5;
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.ageConfirmation:hover {
+  border-color: var(--secondary-color);
+  background: color-mix(in srgb, var(--secondary-color) 13%, var(--surface-color));
 }
 
 .ageConfirmation input {
@@ -301,7 +309,14 @@
   .submitButton,
   .closeButton,
   .field,
-  .field input {
+  .field input,
+  .ageConfirmation {
     transition: none;
+  }
+
+  .openButton:hover,
+  .submitButton:hover:not(:disabled),
+  .closeButton:hover {
+    transform: none;
   }
 }

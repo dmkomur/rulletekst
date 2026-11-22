@@ -105,7 +105,7 @@ export default function AboutPage() {
             endelige tolkningen for at praten skal være verdt å ta.
           </p>
         </div>
-        <div className={styles.chat} aria-label="En samtale mellom fire filmkritikere">
+        <div className={styles.chat} role="group" aria-label="En samtale mellom fire filmkritikere">
           <div className={styles.chatHeader}>
             <span className={styles.chatIndicator} aria-hidden="true" />
             <p>Etter visningen · In Bruges</p>

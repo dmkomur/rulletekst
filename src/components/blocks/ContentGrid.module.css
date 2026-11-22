@@ -122,3 +122,10 @@
   margin: 0;
   color: var(--text-muted);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:hover .image {
+    transform: none;
+  }
+}

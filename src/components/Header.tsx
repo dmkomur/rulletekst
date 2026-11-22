@@ -50,7 +50,7 @@ export function Header() {
     const previousOverflow = document.body.style.overflow
     const menuButton = menuButtonRef.current
     document.body.style.overflow = 'hidden'
-    closeButtonRef.current?.focus()
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus())
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -80,6 +80,7 @@ export function Header() {
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
+      window.cancelAnimationFrame(focusFrame)
       menuButton?.focus()
     }
   }, [isMenuOpen])

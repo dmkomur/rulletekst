@@ -273,4 +273,8 @@
     animation: none;
     will-change: auto;
   }
+
+  .heroLink:hover {
+    transform: none;
+  }
 }

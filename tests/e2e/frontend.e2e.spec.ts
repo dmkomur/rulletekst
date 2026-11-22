@@ -63,6 +63,13 @@ test.describe('Frontend', () => {
       const response = await page.goto(destination.path)
       expect(response?.ok()).toBe(true)
       await expect(page.getByRole('heading', { name: destination.heading, level: 1 })).toBeVisible()
+
+      if (destination.path !== '/about') {
+        const firstCardHeading = page.locator('main section a[class*="card"] h2').first()
+        if (await firstCardHeading.count()) {
+          await expect(firstCardHeading).toBeVisible()
+        }
+      }
     }
   })
 
@@ -374,9 +381,15 @@ test.describe('Frontend', () => {
     const menu = page.getByRole('dialog', { name: 'Mobilnavigasjon' })
     await expect(menu).toBeVisible()
     const closeButton = menu.getByRole('button', { name: 'Lukk meny' })
+    await expect(closeButton).toBeFocused()
     await expect(closeButton).toHaveCSS('width', '48px')
     await expect(closeButton).toHaveCSS('height', '48px')
     await expect(closeButton.locator('span span')).toHaveCount(2)
+    await page.keyboard.press('Tab')
+    await expect(menu.getByRole('link', { name: 'Hjem' })).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(closeButton).toBeFocused()
+    await expect(closeButton).toHaveCSS('outline-style', 'solid')
     const openDocumentWidth = await page.locator('html').evaluate((element) => element.scrollWidth)
     expect(openDocumentWidth).toBeLessThanOrEqual(viewportWidth)
     await expect(menu.getByRole('link', { name: 'Anmeldelser' })).toHaveAttribute(
@@ -391,6 +404,8 @@ test.describe('Frontend', () => {
       .first()
       .locator('[class*="dust"]')
       .evaluate((element) => getComputedStyle(element, '::before').backgroundImage)
+    await themeSwitch.hover()
+    await expect(themeSwitch).not.toHaveCSS('background-color', 'rgb(57, 57, 57)')
     await themeSwitch.click()
     await expect(page.locator('html')).toHaveAttribute(
       'data-theme',
@@ -413,5 +428,35 @@ test.describe('Frontend', () => {
 
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
+  })
+
+  test('respects reduced-motion preferences and preserves visible focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+
+    await page.keyboard.press('Tab')
+    const logo = page.getByRole('link', { name: 'Rulletekst' })
+    await expect(logo).toBeFocused()
+    await expect(logo).toHaveCSS('outline-style', 'solid')
+
+    const dust = page.locator('#main-content > div > section').first().locator('[class*="dust"]')
+    await expect
+      .poll(() => dust.evaluate((element) => getComputedStyle(element, '::before').animationName))
+      .toBe('none')
+
+    const heroLink = page.getByRole('link', { name: /Utforsk anmeldelser/ })
+    await heroLink.hover()
+    await expect(heroLink).toHaveCSS('transform', 'none')
+
+    const card = page.locator('main section a[class*="card"]').first()
+    if (await card.count()) {
+      await card.hover()
+      await expect(card).toHaveCSS('transform', 'none')
+      const image = card.locator('img')
+      if (await image.count()) {
+        await expect(image).toHaveCSS('transform', 'none')
+      }
+    }
   })
 })
