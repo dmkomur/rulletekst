@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { ThemeToggle } from './ThemeToggle'
 import styles from './Header.module.css'
 
@@ -25,6 +26,7 @@ function LogoMark() {
 }
 
 export function Header() {
+  const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -94,12 +96,21 @@ export function Header() {
           <LogoMark />
         </Link>
 
-        <nav className={styles.desktopNav}>
-          {NAV_ITEMS.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.navLink}>
-              {item.label}
-            </Link>
-          ))}
+        <nav className={styles.desktopNav} aria-label="Hovednavigasjon">
+          {NAV_ITEMS.map((item) => {
+            const isCurrent = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} ${isCurrent ? styles.navLinkActive : ''}`}
+                aria-current={isCurrent ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
         </nav>
 
         <div className={styles.headerControls}>
@@ -164,17 +175,22 @@ export function Header() {
           </button>
         </div>
 
-        <nav className={styles.mobileNav}>
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={styles.mobileNavLink}
-              onClick={closeMenu}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className={styles.mobileNav} aria-label="Mobilnavigasjon">
+          {NAV_ITEMS.map((item) => {
+            const isCurrent = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.mobileNavLink} ${isCurrent ? styles.mobileNavLinkActive : ''}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={closeMenu}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
         </nav>
         <div className={styles.mobileThemeToggle}>
           <span>Tema</span>

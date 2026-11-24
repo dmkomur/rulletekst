@@ -64,6 +64,13 @@ test.describe('Frontend', () => {
       expect(response?.ok()).toBe(true)
       await expect(page.getByRole('heading', { name: destination.heading, level: 1 })).toBeVisible()
 
+      const currentNavigationItem = page.locator(
+        'header nav[aria-label="Hovednavigasjon"] a[aria-current="page"]',
+      )
+      if (await currentNavigationItem.count()) {
+        await expect(currentNavigationItem).toBeVisible()
+      }
+
       if (destination.path !== '/about') {
         const firstCardHeading = page.locator('main section a[class*="card"] h2').first()
         if (await firstCardHeading.count()) {
@@ -382,6 +389,7 @@ test.describe('Frontend', () => {
     await expect(menu).toBeVisible()
     const closeButton = menu.getByRole('button', { name: 'Lukk meny' })
     await expect(closeButton).toBeFocused()
+    await expect(menu.getByRole('link', { name: 'Hjem' })).toHaveAttribute('aria-current', 'page')
     await expect(closeButton).toHaveCSS('width', '48px')
     await expect(closeButton).toHaveCSS('height', '48px')
     await expect(closeButton.locator('span span')).toHaveCount(2)

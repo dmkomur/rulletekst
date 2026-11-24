@@ -61,8 +61,15 @@
 }
 
 .navLink:hover,
-.mobileNavLink:hover {
+.navLink:focus-visible,
+.mobileNavLink:hover,
+.mobileNavLink:focus-visible {
   border-color: var(--accent-color);
+}
+
+.navLinkActive {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
 }
 
 .headerControls {
@@ -192,14 +199,35 @@
 }
 
 .mobileNavLink {
+  position: relative;
   width: fit-content;
-  padding: 0.6rem 0;
+  padding: 0.6rem 0 0.6rem 1.35rem;
   border-bottom: 2px solid transparent;
   color: var(--text-primary);
   font-size: clamp(1.1rem, 5vw, 1.35rem);
   font-weight: 800;
   text-decoration: none;
   text-transform: uppercase;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.mobileNavLinkActive {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.mobileNavLinkActive::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--secondary-color);
+  content: '';
+  transform: translateY(-50%);
 }
 
 .mobileThemeToggle {
